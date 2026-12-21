@@ -217,6 +217,21 @@
       padding: 0 var(--basic-margin);
       z-index: 1;
     }
+
+    .santa-scroll-easter-egg {
+      position: absolute;
+      z-index: 0;
+      right: 0;
+      bottom: 0;
+      width: auto;
+      height: min(72svh, 640px);
+      object-fit: contain;
+      object-position: right bottom;
+      opacity: 0;
+      transform: translate3d(100%, 0, 0);
+      pointer-events: none;
+      will-change: opacity, transform;
+    }
     
     .entry h1 {
       font-weight: 400;
@@ -298,6 +313,8 @@
     .glyph-letter { display: block; width: 100%; height: 100%; flex-shrink: 0; }
     .glyph.is-active, .glyph:focus-visible { z-index: 10; overflow: visible; }
     .glyph-letter svg { display: block; width: 100%; height: 100%; overflow: visible; fill: currentColor; }
+    .journey .glyph-letter svg { filter: url(#snow-covered-logo); }
+    .filter-definitions { position: absolute; width: 0; height: 0; overflow: hidden; }
 
     .glyph-caption {
       position: absolute;
@@ -326,6 +343,30 @@
 
     .glyph-caption-en { font-size: clamp(8px, 1.4vw, 22px); line-height: 1.1; letter-spacing: 0; }
     .glyph-caption-ko { font-size: clamp(9px, 1vw, 16px); line-height: 1.35; letter-spacing: 0; word-break: normal; }
+    .glyph[data-title="GRADUATES"].is-active .glyph-caption > span,
+    .glyph[data-title="GRADUATES"]:focus-visible .glyph-caption > span { animation: graduates-caption-vibrate .7s ease-out 1; }
+    .glyph[data-title="GRADUATES"] .glyph-letter { animation: graduates-logo-vibrate 1.2s linear infinite; }
+    @keyframes graduates-caption-vibrate {
+      0%, 100% { transform: translateX(0) rotate(0); }
+      12% { transform: translateX(-1.5px) rotate(-1deg); }
+      24% { transform: translateX(1.5px) rotate(1deg); }
+      36% { transform: translateX(-1px) rotate(-.6deg); }
+      48% { transform: translateX(1px) rotate(.6deg); }
+      60% { transform: translateX(-.5px) rotate(-.3deg); }
+      72% { transform: translateX(.5px) rotate(.3deg); }
+    }
+    @keyframes graduates-logo-vibrate {
+      0%, 100% { translate: 0 0; }
+      10% { translate: -2px 0; }
+      20% { translate: 2px 0; }
+      30% { translate: -2px 0; }
+      40% { translate: 2px 0; }
+      50% { translate: -1.5px 0; }
+      60% { translate: 1.5px 0; }
+      70% { translate: -1px 0; }
+      80% { translate: 1px 0; }
+      90% { translate: -.5px 0; }
+    }
     @media (max-width: 640px) { .glyph-caption { gap: 3px; } }
     @media (max-width: 700px) {
       .glyph-caption-en { font-size: clamp(10px, 3.6vw, 16px); white-space: nowrap; }
@@ -350,6 +391,20 @@
       .journey.is-accumulated .glyph {
         animation: glyph-idle-bounce 2.8s ease-in-out infinite;
         animation-delay: var(--idle-bounce-delay, 0ms);
+      }
+      .journey.is-accumulated .glyph[data-title="GRADUATES"] { animation: none; }
+      .journey.is-accumulated .glyph[data-title="GRADUATES"] .glyph-letter { animation: graduates-logo-vibrate-mobile .8s linear infinite; }
+      @keyframes graduates-logo-vibrate-mobile {
+        0%, 100% { translate: 0 0; rotate: 0deg; }
+        10% { translate: -4px 0; rotate: -1deg; }
+        20% { translate: 4px 0; rotate: 1deg; }
+        30% { translate: -4px 0; rotate: -1deg; }
+        40% { translate: 4px 0; rotate: 1deg; }
+        50% { translate: -3px 0; rotate: -.7deg; }
+        60% { translate: 3px 0; rotate: .7deg; }
+        70% { translate: -2px 0; rotate: -.4deg; }
+        80% { translate: 2px 0; rotate: .4deg; }
+        90% { translate: -.5px 0; rotate: 0deg; }
       }
     }
 
@@ -419,6 +474,7 @@
     }
 
     .portal.student-page { --paper: var(--red); --white: var(--red); background: var(--paper); }
+    .portal.student-page.open { transform: none; }
     .portal.color-open { --paper: #F0EEE9; --white: #FFFFFF; display: flex; flex-direction: column; overflow: hidden; background: #FF5349; transition: transform .6s cubic-bezier(.22, 1, .36, 1), opacity .6s, visibility .6s; }
     .portal.color-open::before, .portal.color-open::after { background: transparent; color: var(--color-rail-ink, var(--ink)); transition: color .85s cubic-bezier(.16, 1, .3, 1); }
     .portal.color-open .portal-header { position: relative; top: auto; z-index: 4; flex: 0 0 auto; background: transparent; }
@@ -861,7 +917,11 @@
     .portal.student-page .student-tile { opacity: 0; transform: translate3d(0, -72px, 0); transition: opacity .45s ease, transform .75s cubic-bezier(.18, 1.12, .28, 1); transition-delay: calc(var(--student-order, 0) * 24ms); }
     .portal.student-page .student-grid.stacked .student-tile { opacity: 1; transform: translate3d(0, 0, 0); }
     .student-thumb { width: min(100%, 220px); aspect-ratio: 3 / 4; overflow: hidden; position: relative; margin: 0 auto; background: #E9E9E9; }
+    .student-thumb::before { content: ""; position: absolute; z-index: 3; inset: 0; border: 1px solid rgba(16, 16, 16, .55); pointer-events: none; }
+    .student-thumb::after { content: ""; position: absolute; z-index: 0; top: 0; left: 0; width: 100%; height: 14px; background: linear-gradient(180deg, #fff 0%, #F5FAFF 72%, rgba(235, 246, 255, .94) 100%); clip-path: polygon(0 0, 100% 0, 100% 68%, 97% 74%, 94% 58%, 91% 68%, 88% 78%, 85% 66%, 82% 83%, 79% 71%, 75% 76%, 72% 61%, 68% 71%, 65% 58%, 62% 81%, 59% 72%, 56% 78%, 52% 59%, 49% 70%, 46% 65%, 43% 85%, 40% 73%, 37% 78%, 34% 61%, 31% 72%, 28% 67%, 25% 81%, 22% 72%, 19% 78%, 16% 57%, 13% 69%, 10% 64%, 7% 80%, 4% 69%, 0 76%); filter: drop-shadow(0 1px 1px rgba(75, 96, 114, .28)); pointer-events: none; }
     .student-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .student-thumb .student-profile-hat { position: absolute; z-index: 1; top: var(--hat-top); left: var(--hat-left); width: 30%; height: auto; aspect-ratio: 1; object-fit: contain; transform: rotate(var(--hat-rotate, 0deg)) scaleX(var(--hat-flip, 1)); transform-origin: center; pointer-events: none; }
+    .student-profile-sunglasses { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .student-placeholder { display: grid; width: 100%; height: 100%; place-items: center; color: #666; font-size: 13px; }
     .student-meta { padding: 12px 0 0; font-size: 15px; line-height: 1.4; }
     .student-meta small { display: block; margin-top: 4px; color: #000; opacity: .7; font-size: 10px; line-height: 1.3; }
@@ -1237,7 +1297,7 @@
       .journey { height: 360vh; }
       .stage { height: 100dvh; }
       .entry { padding-inline: 8px; }
-      .entry .hero-title { font-size: min(4.4vw, 22px) !important; line-height: 1.05; letter-spacing: -.1em; white-space: nowrap; }
+      .entry .hero-title { width: 100%; min-width: 0; font-size: clamp(11px, 3.8vw, 22px) !important; line-height: 1.05; letter-spacing: -.1em; white-space: normal; text-wrap: balance; }
       .portal-header { padding-inline: calc(var(--rail-width) + 10px); }
       .portal.quiz-open .portal-content { overflow-y: auto; padding: 8px calc(var(--rail-width) + 6px); }
       .portal.quiz-open .wordle-game { --quiz-gap: 4px; width: 100%; height: 100%; min-height: 0; container-type: inline-size; }
@@ -1389,8 +1449,16 @@
     @media(max-width: 700px) {
     }
 
+    @media (max-height: 500px) {
+      .entry .hero-title {
+        font-size: clamp(10px, 5vh, var(--title-en-size)) !important;
+        line-height: 1.05;
+      }
+    }
+
     @media(prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; }
+      .santa-scroll-easter-egg { display: none; }
       .glyph-letter { transition: transform .52s cubic-bezier(.22, 1, .36, 1), color .24s !important; }
       .glyph-caption { transform: none !important; transition: opacity .12s ease !important; }
       .portal { opacity: 0; transform: none !important; transition: opacity .16s ease, visibility .16s !important; }
@@ -1413,6 +1481,158 @@
     .portal .title-en, .portal .title-en *, .zoom .title-en { font-family: 'SohneBreitBuch', 'SM3태고딕', sans-serif; }
     .portal .font-sohne, .portal .font-sohne * { font-family: 'SohneBreitBuch', 'SM3태고딕', sans-serif; }
     .portal .font-doltop, .portal .font-doltop * { font-family: 'Doltop', sans-serif !important; }
+
+    .christmas-edge {
+      position: fixed;
+      z-index: 21;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .christmas-edge::before {
+      position: absolute;
+      inset: 9px;
+      border: 0 solid var(--red);
+      border-left-width: 1px;
+      border-right-width: 1px;
+      opacity: .42;
+      content: "";
+    }
+
+    .christmas-edge-light-rail {
+      position: absolute;
+      top: 36px;
+      bottom: 36px;
+      display: flex;
+      width: 12px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .christmas-edge-light-rail-left { left: 10px; }
+    .christmas-edge-light-rail-right { right: 10px; }
+
+    .christmas-edge-light {
+      width: 4px;
+      height: 4px;
+      flex: 0 0 4px;
+      border-radius: 50%;
+      box-shadow: 0 0 4px currentColor;
+    }
+
+    .christmas-edge-light-rail-left .christmas-edge-light {
+      background: var(--red);
+      color: var(--red);
+    }
+
+    .christmas-edge-light-rail-right .christmas-edge-light {
+      background: var(--red);
+      color: var(--red);
+    }
+
+    .christmas-edge-mark {
+      position: absolute;
+      z-index: 1;
+      display: grid;
+      width: 26px;
+      height: 26px;
+      place-items: center;
+      color: var(--red);
+      font-size: 20px;
+      line-height: 1;
+      text-shadow: 0 0 6px rgba(255, 255, 255, .7);
+    }
+
+    .christmas-edge-mark:nth-child(1) { top: 4px; left: 3px; }
+    .christmas-edge-mark:nth-child(2) { top: 4px; right: 3px; }
+    .christmas-edge-mark:nth-child(3) { right: 3px; bottom: 4px; }
+    .christmas-edge-mark:nth-child(4) { bottom: 4px; left: 3px; }
+
+    .snowfall {
+      position: fixed;
+      z-index: 22;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .snowfall-flake, .snowfall-particle {
+      position: absolute;
+      top: -8vh;
+      left: var(--snow-left);
+      opacity: 0;
+      animation: snowfall-fall var(--snow-duration) linear var(--snow-delay) infinite;
+    }
+
+    .snowfall-flake {
+      color: rgba(255, 255, 255, .86);
+      font-family: Arial, sans-serif;
+      font-size: var(--snow-size);
+      line-height: 1;
+      text-shadow: 0 0 5px rgba(220, 244, 255, .65);
+    }
+
+    .snowfall-particle {
+      width: var(--snow-size);
+      height: var(--snow-size);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .82);
+      box-shadow: 0 0 5px rgba(220, 244, 255, .55);
+    }
+
+    .jingle-bells-toggle {
+      position: fixed;
+      z-index: 23;
+      right: max(24px, calc(env(safe-area-inset-right) + 12px));
+      bottom: max(16px, calc(env(safe-area-inset-bottom) + 12px));
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 11px;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 11px;
+      letter-spacing: 0;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .jingle-bells-toggle:hover,
+    .jingle-bells-toggle[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--red);
+    }
+
+    .jingle-bells-toggle:focus-visible {
+      outline: 2px solid var(--red);
+      outline-offset: 2px;
+    }
+
+    @keyframes snowfall-fall {
+      0% { opacity: 0; transform: translate3d(0, -8vh, 0) rotate(0deg); }
+      8%, 90% { opacity: var(--snow-opacity); }
+      100% { opacity: 0; transform: translate3d(var(--snow-drift), 112vh, 0) rotate(var(--snow-rotation)); }
+    }
+
+    @media (max-width: 700px) {
+      .christmas-edge::before { inset: 5px; }
+      .christmas-edge-light-rail { top: 29px; bottom: 29px; }
+      .christmas-edge-light-rail-left { left: 5.5px; }
+      .christmas-edge-light-rail-right { right: 5.5px; }
+      .christmas-edge-mark { width: 19px; height: 19px; font-size: 15px; }
+      .christmas-edge-mark:nth-child(1) { top: 2px; left: 2px; }
+      .christmas-edge-mark:nth-child(2) { top: 2px; right: 2px; }
+      .christmas-edge-mark:nth-child(3) { right: 2px; bottom: 2px; }
+      .christmas-edge-mark:nth-child(4) { bottom: 2px; left: 2px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .snowfall { display: none; }
+    }
   </style>
   <script>
     if (/SamsungBrowser/i.test(navigator.userAgent)) {
@@ -1421,6 +1641,21 @@
   </script>
 </head>
 <body>
+  <svg class="filter-definitions" aria-hidden="true" focusable="false">
+    <filter id="snow-covered-logo" x="-4%" y="-8%" width="108%" height="116%" color-interpolation-filters="sRGB">
+      <feOffset in="SourceAlpha" dx="0" dy="86" result="snow-lowered"></feOffset>
+      <feComposite in="SourceAlpha" in2="snow-lowered" operator="out" result="snow-edge"></feComposite>
+      <feTurbulence type="fractalNoise" baseFrequency=".012 .08" numOctaves="2" seed="13" result="snow-shape"></feTurbulence>
+      <feDisplacementMap in="snow-edge" in2="snow-shape" scale="20" xChannelSelector="R" yChannelSelector="G" result="snow-pile"></feDisplacementMap>
+      <feFlood flood-color="#F5FAFF" flood-opacity=".96" result="snow-white"></feFlood>
+      <feComposite in="snow-white" in2="snow-pile" operator="in" result="snow-cap"></feComposite>
+      <feTurbulence type="fractalNoise" baseFrequency=".18 .27" numOctaves="2" seed="9" result="snow-grain"></feTurbulence>
+      <feColorMatrix in="snow-grain" type="matrix" values=".35 0 0 0 .58 .3 0 0 0 .65 .25 0 0 0 .72 .22 0 0 0 .05" result="snow-grain-color"></feColorMatrix>
+      <feComposite in="snow-grain-color" in2="snow-pile" operator="in" result="textured-snow"></feComposite>
+      <feBlend in="snow-cap" in2="textured-snow" mode="multiply" result="powdered-cap"></feBlend>
+      <feBlend in="SourceGraphic" in2="powdered-cap" mode="normal"></feBlend>
+    </filter>
+  </svg>
   <section class="browser-notice" role="dialog" aria-modal="true" aria-labelledby="browser-notice-title">
     <div class="browser-notice-card">
       <h1 id="browser-notice-title">삼성 인터넷 안내</h1>
@@ -1431,9 +1666,10 @@
   <section class="journey" aria-label="스크롤하여 로고 쌓기">
     <div class="stage">
       <div class="entry">
-        <h1 class="hero-title title-en" tabindex="-1">"WHAT HAVE WE ACCUMULATED?<br>AND SO... WHAT WILL WE ACCUMULATE?"</h1>
+        <h1 class="hero-title title-en" tabindex="-1">WHAT HAVE WE ACCUMULATED?<br>AND SO...<br>WHAT WILL WE ACCUMULATE THIS CHRISTMAS?</h1>
         <span class="scroll-cue" aria-hidden="true">↓</span>
       </div>
+      <img class="santa-scroll-easter-egg" src="assets/santa-peek.png" alt="" aria-hidden="true" decoding="async">
       <div class="logo-stack" aria-label="ACCUMULATION 콘텐츠 메뉴"></div>
     </div>
   </section>
@@ -1464,6 +1700,19 @@
     <video class="zoom-video" id="zoom-video" controls playsinline preload="metadata" aria-label="2023년 무빙 포스터" hidden></video>
   </div>
   <div class="poster-lens" aria-hidden="true"></div>
+  <div class="christmas-edge" aria-hidden="true">
+    <span class="christmas-edge-mark">❄</span>
+    <span class="christmas-edge-mark">❄</span>
+    <span class="christmas-edge-mark">❄</span>
+    <span class="christmas-edge-mark">❄</span>
+    <div class="christmas-edge-light-rail christmas-edge-light-rail-left"></div>
+    <div class="christmas-edge-light-rail christmas-edge-light-rail-right"></div>
+  </div>
+  <div class="snowfall" aria-hidden="true"></div>
+  <button class="jingle-bells-toggle" id="jingle-bells-toggle" type="button" aria-label="징글벨 음악 재생" aria-pressed="false">
+    <span aria-hidden="true">♫</span>
+    <span class="jingle-bells-label">징글벨 재생</span>
+  </button>
 
   <dialog class="student-dialog" id="student-modal" aria-labelledby="student-modal-title"></dialog>
   <dialog class="chapter-index" id="chapter-index" aria-labelledby="chapter-index-title">
@@ -4508,6 +4757,11 @@
     function accumulate() {
       const max = $('.journey').offsetHeight - innerHeight;
       const p = Math.max(0, Math.min(1, scrollY / Math.max(1, max)));
+      const santaPhase = Math.max(0, Math.min(1, (p - 0.045) / 0.5));
+      const santaOpacity = Math.sin(santaPhase * Math.PI);
+      const santaPeek = $('.santa-scroll-easter-egg');
+      santaPeek.style.opacity = String(santaOpacity);
+      santaPeek.style.transform = `translate3d(${(1 - santaOpacity) * 100}%, 0, 0)`;
       const mobile = matchMedia('(max-width: 700px)').matches;
       const start = 0.08;
       const stagger = 0.066;
@@ -6268,6 +6522,89 @@
           pages
         };
       });
+    const studentProfileHatPlacements = new Map([
+      ['권주은', [8.543885444682804, 0.8126058947402264, -19, true]],
+      ['김락영', [44.07725436518101, -2.66623937033822, 0, false]],
+      ['김설', [13.12875242806523, -2.64928495932999, 0, true]],
+      ['김성훈', [48.71824010630123, -2.9223531338413062, 0, false]],
+      ['김은혜', [44.3156041213072, -2.532100372942387, 0, false]],
+      ['김채원', [47.06496448621073, -2.6874383117926954, 0, false]],
+      ['김하늘', [46.96754610655738, -2.800778838734568, 0, false]],
+      ['류벼리', [59.17573855874317, -2.031379806455761, 10, false]],
+      ['문채원', [14.945388677211406, -1.3863172743055556, -10, true]],
+      ['박민주', [38.16970454982069, -2.38643080471965, 0, false]],
+      ['박수진', [50.246651137722, -2.649606561856996, 4, false]],
+      ['성세진', [3.8831270811987713, 1.7040394724151233, -22, true]],
+      ['성아진', [44.756818060536204, -2.489623621559928, 0, false]],
+      ['어진희', [41.603004397199456, -2.807653356481482, 0, false]],
+      ['이규림', [19.40443228633026, -0.5714899008166154, -14, true]],
+      ['이윤주', [42.1060213349556, -2.520202486014661, 0, false]],
+      ['임정빈', [23.70062392604807, -2.3392176247427985, -1, true]],
+      ['장문경', [46.02130520513148, -2.5072639371141974, 0, false]],
+      ['전가람', [33.290668491717895, -2.0810431335198047, 0, false]],
+      ['최정욱', [45.00348387337773, -2.760107522344393, 0, false]],
+      ['조홍비', [51.41356488003757, -2.0230294937950104, 0, false]],
+      ['정유진', [46.80215230639514, -1.8712501808449074, 0, false]],
+      ['김효은', [47.30755395107582, -2.7226857880015434, 0, false]],
+      ['김승찬', [48.87702409921448, -2.960850192097479, 6, false]],
+      ['조민식', [16.324690655150697, -1.606109744740226, -6, true]],
+      ['박소영', [43.32426984609802, -3.0892231505594134, 0, false]],
+      ['우진하', [45.669373825990434, -3.0385096169303, 0, false]],
+      ['김현진', [27.278510555413256, -2.2982262128665125, -6, true]],
+      ['박예경', [46.34191947895321, -2.361561213991769, 0, false]],
+      ['이예진', [22.235123431096312, -1.5672579290444957, -10, true]],
+      ['김규리', [42.19002999060792, -2.5738359616126544, 0, false]],
+      ['김소현', [44.25237310023907, -2.5295271508487653, 0, false]],
+      ['김예경', [46.00370369999787, -2.9093578197337964, 0, false]],
+      ['박광균', [26.703527898736336, -2.176216784818673, 0, true]],
+      ['박용하', [33.24246152450478, -1.7546505272633743, 0, false]],
+      ['박진희', [49.758561998377736, -1.2420667357896091, 7, false]],
+      ['여로건', [41.47398614935537, -2.525511288740998, 0, false]],
+      ['우경민', [20.738431469859975, -1.4845781491126543, -6, true]],
+      ['유가인', [45.93445984887295, -2.607241833847737, 0, false]],
+      ['이규빈', [45.53084176485656, -1.1856313697595164, 0, false]],
+      ['이동현', [23.58009967074368, -2.1011084788130145, -9, true]],
+      ['이천일', [43.90560269381831, -2.5324109238361627, 0, false]],
+      ['최민규', [22.046115095628416, -1.567303642618313, -7, true]],
+      ['최은우', [46.59480981045082, -2.6068981280542696, 0, false]],
+      ['하민규', [46.37937318562159, -2.7514466587898663, 0, false]],
+      ['윤호연', [46.81359636483948, -2.1536555788644547, 0, false]],
+      ['정재서', [48.691135427339475, -2.368766878858025, 0, false]],
+      ['장혜진', [68.21531522156764, 1.7443876792373971, 19, false]],
+      ['박수빈', [46.41843268389259, -2.101486846547068, 0, false]],
+      ['신세희', [44.0839290097763, -2.451812467849794, 0, false]],
+      ['황수빈', [49.71576748206967, -2.469842202771348, 0, false]],
+      ['황해욱', [48.11732304474044, -2.1874051568930044, 12, false]]
+    ]);
+    const studentProfileSunglassesSvg = name => {
+      const gradientId = name === '박용하' ? 'sunglasses-lens-yongha' : 'sunglasses-lens-gwanggyun';
+      const openingGroup = name === '박용하' ? '<g transform="translate(10 5)"><g transform="scale(.78 1)">' : '<g>';
+      const closingGroup = name === '박용하' ? '</g></g>' : '</g>';
+      return `
+        <svg class="student-profile-sunglasses" viewBox="0 0 360 450" aria-hidden="true">
+          <defs>
+            <linearGradient id="${gradientId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#34383D"/>
+              <stop offset="1" stop-color="#101214"/>
+            </linearGradient>
+          </defs>
+          ${openingGroup}
+            <g fill="url(#${gradientId})">
+              <path d="M104 108 C121 103 151 103 173 108 L177 122 C176 135 168 141 153 140 L126 137 C112 135 105 129 104 118 Z"/>
+              <path d="M187 108 C209 103 239 103 256 108 L256 118 C255 129 248 135 234 137 L207 140 C192 141 184 135 183 122 Z"/>
+            </g>
+            <g fill="none" stroke="#111315" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M176 111 C179 109 184 109 187 111"/>
+              <path d="M104 110 L94 108 M256 110 L266 108"/>
+            </g>
+            <g fill="none" stroke="#FFF" stroke-linecap="round" stroke-width="3" opacity=".2">
+              <path d="M112 111 C127 107 148 107 162 110"/>
+              <path d="M198 110 C212 107 233 107 248 111"/>
+            </g>
+          ${closingGroup}
+        </svg>
+      `;
+    };
     const venueBoothPositions = [
       [50.65,61.80],[51.10,68.02],[51.10,74.23],[51.25,80.44],[51.10,86.68],
       [58.06,90.59],[63.30,90.52],[69.11,90.59],[74.69,90.52],[80.00,90.44],[85.47,90.44],
@@ -6407,17 +6744,19 @@
 
       () => `<div class="student-heading"><h2>졸업생</h2><p>${studentRecords.length}명</p></div>
              <div class="student-grid">
-               ${studentRecords.map((r,index) => 
-                 `<button class="student-tile" style="--student-order:${index}" data-student="${index}" data-category="${escapeHtml(r.category)}">
+               ${studentRecords.map((r,index) => {
+                 const hatPlacement = studentProfileHatPlacements.get(r.name);
+                 if (!hatPlacement) throw new Error(`Missing Christmas hat placement for ${r.name}`);
+                 return `<button class="student-tile" style="--student-order:${index}" data-student="${index}" data-category="${escapeHtml(r.category)}">
                     <div class="student-thumb">
-                      ${r.thumbnail ? `<img src="${escapeHtml(r.thumbnail)}" alt="${escapeHtml(r.name)} 프로필 사진" loading="lazy" decoding="async">` : '<span class="student-placeholder">사진 준비 중</span>'}
+                      ${r.thumbnail ? `<img src="${escapeHtml(r.thumbnail)}" alt="${escapeHtml(r.name)} 프로필 사진" loading="lazy" decoding="async"><img class="student-profile-hat" src="assets/christmas-hat.png" alt="" aria-hidden="true" loading="lazy" decoding="async" style="--hat-left:${hatPlacement[0]}%;--hat-top:${hatPlacement[1]}%;--hat-rotate:${hatPlacement[2]}deg;--hat-flip:${hatPlacement[3] ? -1 : 1}">${['박광균', '박용하'].includes(r.name) ? studentProfileSunglassesSvg(r.name) : ''}` : '<span class="student-placeholder">사진 준비 중</span>'}
                     </div>
                     <div class="student-meta">
                       <span>${escapeHtml(r.name)}</span>
                       <small>${escapeHtml(r.category)}</small>
                     </div>
                   </button>`
-               ).join('')}
+               }).join('')}
              </div>`,
              
       () => legacyPanels[5]() + 
@@ -7542,6 +7881,173 @@
 
     const initial = sectionFromHash();
     if (initial >= 0) openSection(initial, false);
+  </script>
+  <script>
+    const edgeLightRails = document.querySelectorAll('.christmas-edge-light-rail');
+    let edgeLightCount = 0;
+    const updateEdgeLightSpacing = () => {
+      const count = Math.max(4, Math.floor((innerHeight - 72) / 44));
+      if (count === edgeLightCount) return;
+      edgeLightCount = count;
+      edgeLightRails.forEach(rail => {
+        const lights = document.createDocumentFragment();
+        for (let i = 0; i < count; i++) {
+          const light = document.createElement('span');
+          light.className = 'christmas-edge-light';
+          lights.append(light);
+        }
+        rail.replaceChildren(lights);
+      });
+    };
+
+    updateEdgeLightSpacing();
+    window.addEventListener('resize', updateEdgeLightSpacing, { passive: true });
+
+    const snowfall = document.querySelector('.snowfall');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const addSnow = (className, count, sizeRange, durationRange) => {
+        const flakes = document.createDocumentFragment();
+        for (let i = 0; i < count; i++) {
+          const particle = document.createElement('span');
+          particle.className = className;
+          if (className === 'snowfall-flake') particle.textContent = '❄';
+          particle.style.setProperty('--snow-left', `${Math.random() * 100}%`);
+          particle.style.setProperty('--snow-size', `${sizeRange[0] + Math.random() * sizeRange[1]}px`);
+          particle.style.setProperty('--snow-duration', `${durationRange[0] + Math.random() * durationRange[1]}s`);
+          particle.style.setProperty('--snow-delay', `${-Math.random() * durationRange[0]}s`);
+          particle.style.setProperty('--snow-drift', `${(Math.random() - .5) * 18}vw`);
+          particle.style.setProperty('--snow-rotation', `${Math.random() * 360}deg`);
+          particle.style.setProperty('--snow-opacity', `${.25 + Math.random() * .55}`);
+          flakes.append(particle);
+        }
+        snowfall.append(flakes);
+      };
+
+      addSnow('snowfall-flake', 30, [14, 18], [14, 12]);
+      addSnow('snowfall-particle', 54, [1.5, 3.5], [9, 10]);
+    }
+  </script>
+  <script>
+    (() => {
+      const button = document.querySelector('#jingle-bells-toggle');
+      const label = button.querySelector('.jingle-bells-label');
+      const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+      const beat = 0.32;
+      const melody = [
+        [659.25, 1], [659.25, 1], [659.25, 2],
+        [659.25, 1], [659.25, 1], [659.25, 2],
+        [659.25, 1], [783.99, 1], [523.25, 1], [587.33, 1], [659.25, 4], [0, 1],
+        [698.46, 1], [698.46, 1], [698.46, 1], [698.46, 1], [698.46, 1],
+        [659.25, 1], [659.25, 1], [659.25, 0.5], [659.25, 0.5],
+        [587.33, 1], [587.33, 1], [659.25, 1], [587.33, 2], [783.99, 2], [0, 1]
+      ];
+      let audioContext;
+      let masterGain;
+      let schedulerTimer = 0;
+      let isPlaying = false;
+      let noteIndex = 0;
+      let nextNoteTime = 0;
+
+      const updateButton = () => {
+        button.setAttribute('aria-pressed', String(isPlaying));
+        button.setAttribute('aria-label', isPlaying ? '징글벨 음악 정지' : '징글벨 음악 재생');
+        label.textContent = isPlaying ? '징글벨 정지' : '징글벨 재생';
+      };
+
+      const playNote = (frequency, startAt, duration) => {
+        [[1, 0.12, 0.9], [2.756, 0.04, 0.52], [5.4, 0.014, 0.28]].forEach(([ratio, volume, decay]) => {
+          const oscillator = audioContext.createOscillator();
+          const envelope = audioContext.createGain();
+          const releaseAt = startAt + Math.max(0.09, duration * decay);
+          oscillator.type = 'sine';
+          oscillator.frequency.setValueAtTime(frequency * ratio, startAt);
+          envelope.gain.setValueAtTime(0.0001, startAt);
+          envelope.gain.exponentialRampToValueAtTime(volume, startAt + 0.008);
+          envelope.gain.exponentialRampToValueAtTime(0.0001, releaseAt);
+          oscillator.connect(envelope);
+          envelope.connect(masterGain);
+          oscillator.start(startAt);
+          oscillator.stop(releaseAt + 0.04);
+        });
+      };
+
+      const scheduleNotes = () => {
+        if (!isPlaying || !audioContext) return;
+        const now = audioContext.currentTime;
+        if (nextNoteTime < now) nextNoteTime = now + 0.04;
+        while (nextNoteTime < now + 0.16) {
+          const [frequency, beats] = melody[noteIndex];
+          const duration = beat * beats;
+          if (frequency > 0) playNote(frequency, nextNoteTime, duration);
+          nextNoteTime += duration;
+          noteIndex = (noteIndex + 1) % melody.length;
+        }
+        schedulerTimer = window.setTimeout(scheduleNotes, 50);
+      };
+
+      const startMusic = async autoplayAttempt => {
+        if (!AudioContextConstructor) {
+          button.disabled = true;
+          button.title = '이 브라우저는 Web Audio API를 지원하지 않습니다.';
+          label.textContent = '음악 미지원';
+          return;
+        }
+        try {
+          if (!audioContext) {
+            audioContext = new AudioContextConstructor();
+            masterGain = audioContext.createGain();
+            masterGain.gain.value = 0.45;
+            masterGain.connect(audioContext.destination);
+          }
+          if (audioContext.state !== 'running') await audioContext.resume();
+          if (audioContext.state !== 'running') {
+            if (autoplayAttempt) {
+              button.title = '자동 재생이 차단되었습니다. 버튼을 눌러 재생하세요.';
+              return;
+            }
+            throw new Error('AudioContext did not enter the running state.');
+          }
+          button.removeAttribute('title');
+          isPlaying = true;
+          nextNoteTime = audioContext.currentTime + 0.05;
+          scheduleNotes();
+          updateButton();
+        } catch (error) {
+          isPlaying = false;
+          window.clearTimeout(schedulerTimer);
+          schedulerTimer = 0;
+          updateButton();
+          if (autoplayAttempt && error?.name === 'NotAllowedError') {
+            button.title = '자동 재생이 차단되었습니다. 버튼을 눌러 재생하세요.';
+            return;
+          }
+          button.title = '징글벨을 재생할 수 없습니다.';
+          console.error('Jingle Bells playback failed.', error);
+        }
+      };
+
+      button.addEventListener('click', async () => {
+        if (!isPlaying) {
+          await startMusic(false);
+          return;
+        }
+        window.clearTimeout(schedulerTimer);
+        schedulerTimer = 0;
+        try {
+          await audioContext.suspend();
+          isPlaying = false;
+          button.removeAttribute('title');
+          updateButton();
+        } catch (error) {
+          button.title = '징글벨을 정지할 수 없습니다.';
+          console.error('Jingle Bells pause failed.', error);
+          schedulerTimer = window.setTimeout(scheduleNotes, 50);
+        }
+      });
+
+      updateButton();
+      void startMusic(true);
+    })();
   </script>
 </body>
 </html>
