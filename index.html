@@ -1607,6 +1607,8 @@
       color: var(--red);
     }
 
+    .jingle-bells-toggle[hidden] { display: none; }
+
     .jingle-bells-toggle:focus-visible {
       outline: 2px solid var(--red);
       outline-offset: 2px;
@@ -8038,6 +8040,7 @@
           isPlaying = false;
           button.removeAttribute('title');
           updateButton();
+          button.hidden = true;
         } catch (error) {
           button.title = '징글벨을 정지할 수 없습니다.';
           console.error('Jingle Bells pause failed.', error);
