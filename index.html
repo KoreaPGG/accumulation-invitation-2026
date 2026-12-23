@@ -1633,7 +1633,11 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .snowfall { display: none; }
+      .snowfall-flake, .snowfall-particle {
+        top: var(--snow-top);
+        opacity: var(--snow-opacity);
+        animation: none;
+      }
     }
   </style>
   <script>
@@ -7906,28 +7910,28 @@
     window.addEventListener('resize', updateEdgeLightSpacing, { passive: true });
 
     const snowfall = document.querySelector('.snowfall');
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const addSnow = (className, count, sizeRange, durationRange) => {
-        const flakes = document.createDocumentFragment();
-        for (let i = 0; i < count; i++) {
-          const particle = document.createElement('span');
-          particle.className = className;
-          if (className === 'snowfall-flake') particle.textContent = '❄';
-          particle.style.setProperty('--snow-left', `${Math.random() * 100}%`);
-          particle.style.setProperty('--snow-size', `${sizeRange[0] + Math.random() * sizeRange[1]}px`);
-          particle.style.setProperty('--snow-duration', `${durationRange[0] + Math.random() * durationRange[1]}s`);
-          particle.style.setProperty('--snow-delay', `${-Math.random() * durationRange[0]}s`);
-          particle.style.setProperty('--snow-drift', `${(Math.random() - .5) * 18}vw`);
-          particle.style.setProperty('--snow-rotation', `${Math.random() * 360}deg`);
-          particle.style.setProperty('--snow-opacity', `${.25 + Math.random() * .55}`);
-          flakes.append(particle);
-        }
-        snowfall.append(flakes);
-      };
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const addSnow = (className, count, sizeRange, durationRange) => {
+      const flakes = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        const particle = document.createElement('span');
+        particle.className = className;
+        if (className === 'snowfall-flake') particle.textContent = '❄';
+        particle.style.setProperty('--snow-left', `${Math.random() * 100}%`);
+        particle.style.setProperty('--snow-top', `${Math.random() * 100}%`);
+        particle.style.setProperty('--snow-size', `${sizeRange[0] + Math.random() * sizeRange[1]}px`);
+        particle.style.setProperty('--snow-duration', `${durationRange[0] + Math.random() * durationRange[1]}s`);
+        particle.style.setProperty('--snow-delay', `${-Math.random() * durationRange[0]}s`);
+        particle.style.setProperty('--snow-drift', `${(Math.random() - .5) * 18}vw`);
+        particle.style.setProperty('--snow-rotation', `${Math.random() * 360}deg`);
+        particle.style.setProperty('--snow-opacity', `${reducedMotion ? .2 + Math.random() * .3 : .25 + Math.random() * .55}`);
+        flakes.append(particle);
+      }
+      snowfall.append(flakes);
+    };
 
-      addSnow('snowfall-flake', 30, [14, 18], [14, 12]);
-      addSnow('snowfall-particle', 54, [1.5, 3.5], [9, 10]);
-    }
+    addSnow('snowfall-flake', reducedMotion ? 14 : 30, [14, 18], [14, 12]);
+    addSnow('snowfall-particle', reducedMotion ? 28 : 54, [1.5, 3.5], [9, 10]);
   </script>
   <script>
     (() => {
